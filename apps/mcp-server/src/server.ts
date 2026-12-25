@@ -11,39 +11,34 @@ dotenv.config();
 const app = express();
 const PORT = Number(process.env.PORT) || 4001;
 
-// Express configuration
 app.use(cors());
 app.use(express.json());
 
-// Create MCP server
-const mcpServer = new McpServer({
-  name: "twiggy-genie",
-  version: "1.0.0",
-});
+function createMcpServer() {
+  const server = new McpServer({
+    name: "twiggy-genie",
+    version: "1.0.0",
+  });
 
-// Temporary test tool
-mcpServer.registerTool(
-  "ping",
-  {
-    description: "Check whether the Twiggy Genie MCP server is responding.",
-    inputSchema: {},
-  },
-  async () => ({
-    content: [
-      {
-        type: "text",
-        text: "Twiggy Genie MCP server is working!",
-      },
-    ],
-  })
-);
+  server.registerTool(
+    "ping",
+    {
+      description: "Check whether the Twiggy Genie MCP server is responding.",
+      inputSchema: {},
+    },
+    async () => ({
+      content: [
+        {
+          type: "text",
+          text: "Twiggy Genie MCP server is working!",
+        },
+      ],
+    })
+  );
 
-// Create stateless Streamable HTTP transport
-const transport = new StreamableHTTPServerTransport({
-  sessionIdGenerator: undefined,
-});
+  return server;
+}
 
-// Health endpoint
 app.get("/health", (_req, res) => {
   res.json({
     status: "healthy",
@@ -51,14 +46,18 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// MCP endpoint
-app.all("/mcp", async (req, res) => {
+// Stateless Streamable HTTP: create a fresh server
+// and transport for every incoming POST request.
+app.post("/mcp", async (req, res) => {
+  const mcpServer = createMcpServer();
+
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
+
   try {
-    await transport.handleRequest(
-      req,
-      res,
-      req.method === "POST" ? req.body : undefined
-    );
+    await mcpServer.connect(transport);
+    await transport.handleRequest(req, res, req.body);
   } catch (error) {
     console.error("MCP request error:", error);
 
@@ -70,18 +69,8 @@ app.all("/mcp", async (req, res) => {
   }
 });
 
-// Start server
-async function startServer() {
-  await mcpServer.connect(transport);
-
-  app.listen(PORT, () => {
-    console.log(`Twiggy MCP server running at http://localhost:${PORT}`);
-    console.log(`MCP endpoint: http://localhost:${PORT}/mcp`);
-    console.log(`Health endpoint: http://localhost:${PORT}/health`);
-  });
-}
-
-startServer().catch((error) => {
-  console.error("Failed to start MCP server:", error);
-  process.exit(1);
+app.listen(PORT, () => {
+  console.log(`Twiggy MCP server running at http://localhost:${PORT}`);
+  console.log(`MCP endpoint: http://localhost:${PORT}/mcp`);
+  console.log(`Health endpoint: http://localhost:${PORT}/health`);
 });
