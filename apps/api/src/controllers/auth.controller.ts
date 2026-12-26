@@ -102,7 +102,7 @@ export async function signup(req: Request, res: Response) {
       }
     });
   } catch (error) {
-    console.error("Signup error:", error);
+    console.error("Signup failed");
 
     res.status(500).json({
       success: false,
@@ -160,7 +160,7 @@ export async function login(req: Request, res: Response) {
       }
     });
   } catch (error) {
-    console.error("Login error:", error);
+    console.error("Login failed");
 
     res.status(500).json({
       success: false,
@@ -206,7 +206,7 @@ export async function createEvaluationToken(
       token
     });
   } catch (error) {
-    console.error("Evaluation token error:", error);
+    console.error("Evaluation token creation failed");
 
     res.status(500).json({
       success: false,

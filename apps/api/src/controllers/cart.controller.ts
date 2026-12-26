@@ -112,7 +112,7 @@ export async function viewCart(
       )
     });
   } catch (error) {
-    console.error("View cart error:", error);
+    console.error("View cart failed");
 
     res.status(500).json({
       success: false,
@@ -255,7 +255,7 @@ export async function addToCart(
       }
     });
   } catch (error) {
-    console.error("Add to cart error:", error);
+    console.error("Add to cart failed");
 
     res.status(500).json({
       success: false,
@@ -321,7 +321,7 @@ export async function updateCartItem(
       message: "Cart quantity updated"
     });
   } catch (error) {
-    console.error("Update cart error:", error);
+    console.error("Update cart failed");
 
     res.status(500).json({
       success: false,
@@ -372,7 +372,7 @@ export async function removeCartItem(
       message: "Dish removed from cart"
     });
   } catch (error) {
-    console.error("Remove cart item error:", error);
+    console.error("Remove cart item failed");
 
     res.status(500).json({
       success: false,

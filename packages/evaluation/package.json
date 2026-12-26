@@ -1,0 +1,33 @@
+{
+  "name": "evaluation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/packages/evaluation/src/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/packages/evaluation/src/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsx --test test/**/*.test.ts",
+    "eval:unit": "tsx src/cli.ts --suite unit",
+    "eval:agent": "tsx src/cli.ts --suite agent",
+    "eval:mcp": "tsx src/cli.ts --suite mcp",
+    "eval:safety": "tsx src/cli.ts --suite safety",
+    "eval:e2e": "tsx src/cli.ts --suite e2e",
+    "eval:performance": "tsx src/cli.ts --suite performance",
+    "eval:full": "tsx src/cli.ts --suite full"
+  },
+  "dependencies": {
+    "agent": "workspace:*",
+    "database": "workspace:*",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.19.3",
+    "typescript": "^7.1.2"
+  }
+}

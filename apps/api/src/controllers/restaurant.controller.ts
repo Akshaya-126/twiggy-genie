@@ -49,7 +49,7 @@ export async function getRestaurants(
       data: restaurants
     });
   } catch (error) {
-    console.error("Restaurant search error:", error);
+    console.error("Restaurant search failed");
 
     res.status(500).json({
       success: false,
@@ -93,7 +93,7 @@ export async function getRestaurantMenu(
       data: restaurant
     });
   } catch (error) {
-    console.error("Menu fetch error:", error);
+    console.error("Menu fetch failed");
 
     res.status(500).json({
       success: false,

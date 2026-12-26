@@ -1,9 +1,11 @@
 import { Router } from "express";
-import { getProfile } from "../controllers/profile.controller.js";
+import { getProfile,
+updateProfile } from "../controllers/profile.controller.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
 router.get("/", requireAuth, getProfile);
+router.patch("/", requireAuth, updateProfile);
 
 export default router;

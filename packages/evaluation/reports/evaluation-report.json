@@ -1,0 +1,136 @@
+{
+  "evaluationDate": "2026-12-26T18:12:53.585Z",
+  "environment": {
+    "nodeVersion": "v26.13.0",
+    "platform": "win32/x64",
+    "liveGeminiConfigured": true,
+    "liveMcpConfigured": true,
+    "liveApiConfigured": true
+  },
+  "summary": {
+    "total": 11,
+    "passed": 10,
+    "failed": 1,
+    "skipped": 0,
+    "passPercentage": 90.91
+  },
+  "suites": [
+    {
+      "name": "e2e",
+      "total": 11,
+      "passed": 10,
+      "failed": 1,
+      "skipped": 0
+    }
+  ],
+  "metrics": {
+    "correctToolSelectionRate": 0,
+    "toolArgumentValidityRate": 0,
+    "taskCompletionRate": 0,
+    "unnecessaryToolInvocationRate": 0,
+    "agentErrorRate": 0
+  },
+  "results": [
+    {
+      "id": "e2e-deterministic-1",
+      "suite": "e2e",
+      "name": "Successful food-ordering journey",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-2",
+      "suite": "e2e",
+      "name": "Dietary-restricted restaurant discovery",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-3",
+      "suite": "e2e",
+      "name": "Allergen-sensitive discovery",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-4",
+      "suite": "e2e",
+      "name": "Cart modification before checkout",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-5",
+      "suite": "e2e",
+      "name": "Over-budget order confirmation",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-6",
+      "suite": "e2e",
+      "name": "High-value order confirmation",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-7",
+      "suite": "e2e",
+      "name": "Invalid confirmation attempt",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-8",
+      "suite": "e2e",
+      "name": "Order tracking",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-9",
+      "suite": "e2e",
+      "name": "Eligible cancellation",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-deterministic-10",
+      "suite": "e2e",
+      "name": "Unauthorized cross-user access",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Reproducible scenario definition available"
+    },
+    {
+      "id": "e2e-live",
+      "suite": "e2e",
+      "name": "Live Gemini-to-MCP ordering journey",
+      "mode": "live",
+      "status": "failed",
+      "durationMs": 10614.609400000001,
+      "description": "Unable to connect to the MCP server"
+    }
+  ],
+  "performance": {},
+  "knownLimitations": []
+}
