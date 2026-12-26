@@ -7,6 +7,10 @@ const DELIVERY_FEE = 30;
 const CONFIRMATION_MINUTES = 10;
 const HIGH_VALUE_LIMIT = 2000;
 
+// --------------------------------------------------
+// HASH HELPERS
+// --------------------------------------------------
+
 function hashValue(value: unknown): string {
   return createHash("sha256")
     .update(JSON.stringify(value))
@@ -16,6 +20,10 @@ function hashValue(value: unknown): string {
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
+
+// --------------------------------------------------
+// CART HELPER
+// --------------------------------------------------
 
 async function getCartForUser(userId: string) {
   return prisma.cart.findFirst({
@@ -43,6 +51,10 @@ async function getCartForUser(userId: string) {
 type CartWithItems = NonNullable<
   Awaited<ReturnType<typeof getCartForUser>>
 >;
+
+// --------------------------------------------------
+// CART HASH
+// --------------------------------------------------
 
 function calculateCartHash(
   cart: CartWithItems,
@@ -264,7 +276,7 @@ export async function placeOrder(
       }
     }
 
-    // Verify the cart has not changed since preview.
+    // Verify that the cart has not changed since preview.
     const currentCartHash = calculateCartHash(
       confirmation.cart,
       confirmation.deliveryAddress
@@ -284,7 +296,7 @@ export async function placeOrder(
 
     const total = subtotal + DELIVERY_FEE;
 
-    // Require additional confirmation for orders above ₹2,000.
+    // Additional confirmation for orders above ₹2,000.
     if (
       total > HIGH_VALUE_LIMIT &&
       !confirmHighValue
@@ -390,6 +402,25 @@ export async function trackOrder(
           createdAt: "asc"
         }
       }
+    }
+  });
+}
+
+export async function listOrders(userId: string) {
+  return prisma.order.findMany({
+    where: {
+      userId
+    },
+    include: {
+      items: true,
+      events: {
+        orderBy: {
+          createdAt: "asc"
+        }
+      }
+    },
+    orderBy: {
+      createdAt: "desc"
     }
   });
 }
