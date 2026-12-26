@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,9 +9,7 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// -------------------------
 // ENUMS
-// -------------------------
 
 enum DietType {
   VEG
@@ -40,58 +39,54 @@ enum OrderStatus {
   CANCELLED
 }
 
-// -------------------------
 // USERS AND AUTHENTICATION
-// -------------------------
 
 model User {
-  id           String      @id @default(cuid())
-  email        String?     @unique
-  passwordHash String?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  id            String             @id @default(cuid())
+  email         String?            @unique
+  passwordHash  String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
 
-  profile      UserProfile?
-  apiTokens    ApiToken[]
-  carts        Cart[]
-  orders       Order[]
+  profile       UserProfile?
+  apiTokens     ApiToken[]
+  carts         Cart[]
+  orders        Order[]
   confirmations OrderConfirmation[]
 }
 
 model UserProfile {
-  id             String   @id @default(cuid())
-  userId         String   @unique
-  diet           DietType
-  allergens      String[] @default([])
-  defaultBudget  Decimal? @db.Decimal(10, 2)
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  diet          DietType
+  allergens     String[] @default([])
+  defaultBudget Decimal? @db.Decimal(10, 2)
 
-  address        String?
-  city           String
-  latitude       Float?
-  longitude      Float?
+  address       String?
+  city          String
+  latitude      Float?
+  longitude     Float?
 
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model ApiToken {
-  id         String    @id @default(cuid())
-  tokenHash  String    @unique
-  userId     String
-  expiresAt  DateTime?
-  revokedAt  DateTime?
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
 
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
-// -------------------------
 // RESTAURANTS AND DISHES
-// -------------------------
 
 model Restaurant {
   id          String   @id
@@ -118,15 +113,15 @@ model Restaurant {
 }
 
 model Dish {
-  id                   String   @id
+  id                   String     @id
   restaurantId         String
   name                 String
   vegType              VegType
-  jainFriendly         Boolean  @default(false)
+  jainFriendly         Boolean    @default(false)
   spiceLevel           Int
-  allergens            String[] @default([])
-  allergenInfoVerified Boolean  @default(false)
-  price                Decimal  @db.Decimal(10, 2)
+  allergens            String[]   @default([])
+  allergenInfoVerified Boolean    @default(false)
+  price                Decimal    @db.Decimal(10, 2)
   prepMinutes          Int
   rating               Float
 
@@ -134,8 +129,8 @@ model Dish {
   cartItems            CartItem[]
   orderItems           OrderItem[]
 
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
 
   @@index([restaurantId])
   @@index([vegType])
@@ -143,19 +138,17 @@ model Dish {
   @@index([price])
 }
 
-// -------------------------
 // CARTS
-// -------------------------
 
 model Cart {
-  id         String     @id @default(cuid())
-  userId     String
-  status     CartStatus @default(ACTIVE)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id            String             @id @default(cuid())
+  userId        String
+  status        CartStatus         @default(ACTIVE)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
 
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items      CartItem[]
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items         CartItem[]
   confirmations OrderConfirmation[]
 
   @@index([userId, status])
@@ -177,9 +170,7 @@ model CartItem {
   @@index([dishId])
 }
 
-// -------------------------
 // ORDERS
-// -------------------------
 
 model Order {
   id              String      @id @default(cuid())
@@ -206,17 +197,16 @@ model Order {
 }
 
 model OrderItem {
-  id            String   @id @default(cuid())
-  orderId       String
-  dishId        String
+  id        String   @id @default(cuid())
+  orderId   String
+  dishId    String
 
-  // Snapshot fields preserve what the customer purchased.
-  dishName      String
-  quantity      Int
-  unitPrice     Decimal  @db.Decimal(10, 2)
+  dishName  String
+  quantity  Int
+  unitPrice Decimal  @db.Decimal(10, 2)
 
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  dish          Dish     @relation(fields: [dishId], references: [id], onDelete: Restrict)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish      Dish     @relation(fields: [dishId], references: [id], onDelete: Restrict)
 
   @@index([orderId])
 }
@@ -233,9 +223,7 @@ model OrderEvent {
   @@index([orderId, createdAt])
 }
 
-// -------------------------
 // ORDER CONFIRMATIONS
-// -------------------------
 
 model OrderConfirmation {
   id               String   @id @default(cuid())
@@ -248,11 +236,10 @@ model OrderConfirmation {
   consumedAt       DateTime?
   createdAt        DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cart             Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([cartId])
   @@index([expiresAt])
 }
- 

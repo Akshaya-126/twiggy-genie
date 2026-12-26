@@ -52,7 +52,7 @@ export async function requireAuth(
 
     next();
   } catch (error) {
-    console.error("Authentication error:", error);
+    console.error("Authentication failed");
 
     res.status(500).json({
       success: false,

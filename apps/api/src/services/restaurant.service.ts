@@ -33,7 +33,12 @@ export function isDishAllowed(dish: {
   }
 
   if (profile.allergens.length > 0) {
-    if (!dish.allergenInfoVerified) return false;
+    if (
+      !dish.allergenInfoVerified ||
+      dish.allergens.length === 0
+    ) {
+      return false;
+    }
 
     const dishAllergens = dish.allergens.map((a) => a.toLowerCase());
 

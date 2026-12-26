@@ -107,7 +107,7 @@ async function main() {
         jainFriendly: dish.jain_friendly,
         spiceLevel: dish.spice_level,
         allergens: dish.allergens,
-        allergenInfoVerified: Array.isArray(dish.allergens) && dish.allergens.length > 0,
+        allergenInfoVerified: false,
         price: dish.price,
         prepMinutes: dish.prep_minutes,
         rating: dish.rating,
