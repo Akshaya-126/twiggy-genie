@@ -1,15 +1,22 @@
+
 import { spawnSync } from "node:child_process";
 
-const apiUrl =
-  process.env.COMMERCE_API_URL ?? "http://localhost:4000";
-const mcpUrl =
-  process.env.MCP_SERVER_URL ?? "http://localhost:4001/mcp";
+const apiUrl = (
+  process.env.COMMERCE_API_URL ?? "http://localhost:4000"
+).replace(/\/+$/, "");
 
-function fail(message) {
+const mcpUrl = (() => {
+  const configuredUrl =
+    process.env.MCP_SERVER_URL ?? "http://localhost:4001/mcp";
+
+  return `${configuredUrl.replace(/\/+$/, "").replace(/\/mcp$/, "")}/mcp`;
+})();
+
+function fail(message: string): never {
   throw new Error(message);
 }
 
-async function createEvaluationToken() {
+async function createEvaluationToken(): Promise<string> {
   const response = await fetch(`${apiUrl}/api/eval/token`, {
     method: "POST",
     headers: {
@@ -23,7 +30,9 @@ async function createEvaluationToken() {
     })
   });
 
-  const payload = await response.json();
+  const payload = await response.json() as {
+    token?: string;
+  };
 
   if (!response.ok || typeof payload.token !== "string") {
     fail("Unable to create an evaluation token");
@@ -32,13 +41,13 @@ async function createEvaluationToken() {
   return payload.token;
 }
 
-function parseInspectorJson(output) {
+function parseInspectorJson(output: string): any {
   const lines = output
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
 
-  for (let index = lines.length - 1; index >= 0; index -= 1) {
+  for (let index = lines.length - 1; index >= 0; index--) {
     if (!lines[index].startsWith("{")) continue;
 
     try {
@@ -52,9 +61,12 @@ function parseInspectorJson(output) {
 }
 
 function invokeInspector(
-  inspectorArgs,
-  token
-) {
+  inspectorArgs: string[],
+  token: string
+): {
+  status: number;
+  output: string;
+} {
   const commandArgs = [
     "--yes",
     "--loglevel=silent",
@@ -69,36 +81,36 @@ function invokeInspector(
     ...inspectorArgs
   ];
 
-  const result =
-    process.platform === "win32"
-      ? spawnSync(
-          "powershell.exe",
-          [
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            [
-              "&",
-              "npx",
-              ...commandArgs
-            ]
-              .map((arg) =>
-                arg.includes(" ") ||
-                arg.includes('"')
-                  ? JSON.stringify(arg)
-                  : arg
-              )
-              .join(" ")
-          ],
-          {
-            encoding: "utf8",
-            shell: false
-          }
-        )
-      : spawnSync("npx", commandArgs, {
-          encoding: "utf8",
-          shell: false
-        });
+  let result;
+
+  if (process.platform === "win32") {
+    const command = [
+      "&",
+      "npx",
+      ...commandArgs
+    ]
+      .map((arg) => JSON.stringify(arg))
+      .join(" ");
+
+    result = spawnSync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        command
+      ],
+      {
+        encoding: "utf8",
+        shell: false
+      }
+    );
+  } else {
+    result = spawnSync("npx", commandArgs, {
+      encoding: "utf8",
+      shell: false
+    });
+  }
 
   return {
     status: result.status ?? 1,
@@ -106,7 +118,11 @@ function invokeInspector(
   };
 }
 
-function invokeTool(toolName, args, token) {
+function invokeTool(
+  toolName: string,
+  args: string[],
+  token: string
+) {
   const inspectorArgs = [
     "--method",
     "tools/call",
@@ -123,14 +139,18 @@ function invokeTool(toolName, args, token) {
   return invokeInspector(inspectorArgs, token);
 }
 
-function listTools(token) {
+function listTools(token: string) {
   return invokeInspector(
     ["--method", "tools/list", "--format", "json"],
     token
   );
 }
 
-function parseToolPayload(toolName, args, token) {
+function parseToolPayload(
+  toolName: string,
+  args: string[],
+  token: string
+): any {
   const result = invokeTool(toolName, args, token);
 
   if (result.status !== 0) {
@@ -146,7 +166,13 @@ function parseToolPayload(toolName, args, token) {
     fail(`${toolName} returned no readable text result`);
   }
 
-  const payload = JSON.parse(text);
+  let payload: any;
+
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    fail(`${toolName} returned invalid JSON`);
+  }
 
   if (payload.success !== true) {
     fail(`${toolName} returned an unsuccessful result`);
@@ -155,36 +181,45 @@ function parseToolPayload(toolName, args, token) {
   return payload;
 }
 
-function expectToolFailure(toolName, args, token) {
+function expectToolFailure(
+  toolName: string,
+  args: string[],
+  token: string
+): void {
   const result = invokeTool(toolName, args, token);
 
   if (result.status === 0) {
     const inspectorResult = parseInspectorJson(result.output);
 
-    if (
-      inspectorResult.error?.code !== "tool_is_error"
-    ) {
+    if (inspectorResult.error?.code !== "tool_is_error") {
       fail(`${toolName} unexpectedly succeeded`);
     }
   }
 }
 
-async function main() {
+async function main(): Promise<void> {
+  console.log("Starting Twiggy Genie MCP evaluation...");
+  console.log(`MCP endpoint: ${mcpUrl}`);
+  console.log(`Commerce API: ${apiUrl}`);
+
   const token = await createEvaluationToken();
   const secondToken = await createEvaluationToken();
 
+  console.log("Evaluation tokens created.");
+
+  // 1. Discover all eight MCP tools.
   const discovery = listTools(token);
 
   if (discovery.status !== 0) {
     fail("MCP tool discovery failed");
   }
 
-  const discoveryPayload = parseInspectorJson(
-    discovery.output
-  );
+  const discoveryPayload = parseInspectorJson(discovery.output);
+
   const discoveredNames = discoveryPayload.result?.tools
-    ?.map((tool) => tool.name)
+    ?.map((tool: { name: string }) => tool.name)
     ?.sort();
+
   const expectedNames = [
     "add_to_cart",
     "cancel_order",
@@ -203,6 +238,9 @@ async function main() {
     fail("MCP tool discovery returned unexpected tools");
   }
 
+  console.log("PASS: All eight tools discovered.");
+
+  // 2. Search restaurants.
   const search = parseToolPayload(
     "search_restaurants",
     ["city=Chennai"],
@@ -216,10 +254,16 @@ async function main() {
   const restaurantId = search.data[0].id;
   const dishId = search.data[0].dishes?.[0]?.id;
 
-  if (typeof restaurantId !== "string" || typeof dishId !== "string") {
-    fail("search_restaurants returned incomplete restaurant data");
+  if (
+    typeof restaurantId !== "string" ||
+    typeof dishId !== "string"
+  ) {
+    fail("Restaurant or dish data is incomplete");
   }
 
+  console.log("PASS: Restaurant search.");
+
+  // 3. Get menu.
   const menu = parseToolPayload(
     "get_menu",
     [`restaurantId=${restaurantId}`],
@@ -230,14 +274,23 @@ async function main() {
     fail("get_menu returned no dishes");
   }
 
+  console.log("PASS: Menu retrieval.");
+
+  // 4. Add dish to cart.
   parseToolPayload(
     "add_to_cart",
     [`dishId=${dishId}`, "quantity=1"],
     token
   );
 
+  console.log("PASS: Add to cart.");
+
+  // 5. View cart.
   parseToolPayload("view_cart", [], token);
 
+  console.log("PASS: View cart.");
+
+  // 6. Verify user isolation.
   const secondUserCart = parseToolPayload(
     "view_cart",
     [],
@@ -251,17 +304,24 @@ async function main() {
     fail("Second user could access the first user's cart");
   }
 
+  console.log("PASS: User cart isolation.");
+
+  // 7. Preview order.
   const preview = parseToolPayload(
     "preview_order",
     ["deliveryAddress=Inspector test address"],
     token
   );
+
   const confirmationId = preview.data?.confirmationId;
 
   if (typeof confirmationId !== "string") {
     fail("preview_order returned no confirmation ID");
   }
 
+  console.log("PASS: Order preview.");
+
+  // 8. Place order.
   const placed = parseToolPayload(
     "place_order",
     [
@@ -271,52 +331,79 @@ async function main() {
     ],
     token
   );
+
   const orderId = placed.data?.order?.id;
 
   if (typeof orderId !== "string") {
     fail("place_order returned no order ID");
   }
 
+  console.log("PASS: Place order.");
+
+  // 9. Track order.
   parseToolPayload(
     "track_order",
     [`orderId=${orderId}`],
     token
   );
 
+  console.log("PASS: Track order.");
+
+  // 10. Cancel order.
   parseToolPayload(
     "cancel_order",
     [`orderId=${orderId}`, "confirmed=true"],
     token
   );
 
+  console.log("PASS: Cancel order.");
+
+  // 11. Verify cancelled order cannot be cancelled again.
   expectToolFailure(
     "cancel_order",
     [`orderId=${orderId}`],
     token
   );
 
+  console.log("PASS: Repeated cancellation rejected.");
+
+  // 12. Verify cross-user order isolation.
   expectToolFailure(
     "track_order",
     [`orderId=${orderId}`],
     secondToken
   );
 
+  console.log("PASS: Cross-user order access rejected.");
+
+  // 13. Verify invalid rating rejection.
   expectToolFailure(
     "search_restaurants",
     ["minRating=6"],
     token
   );
 
+  console.log("PASS: Invalid input rejected.");
+
+  // 14. Verify invalid authentication rejection.
   expectToolFailure(
     "search_restaurants",
     ["city=Chennai"],
     "invalid-token"
   );
 
-  console.log("All eight MCP tools passed via MCP Inspector.");
+  console.log("PASS: Invalid authentication rejected.");
+
+  console.log("\n======================================");
+  console.log("ALL MCP INSPECTOR TESTS PASSED");
+  console.log("All eight tools and security checks passed.");
+  console.log("======================================");
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
+main().catch((error: unknown) => {
+  console.error(
+    error instanceof Error ? error.message : error
+  );
+
   process.exit(1);
 });
