@@ -1,0 +1,34 @@
+{
+  "projects": [
+    {
+      "name": "twiggy-genie",
+      "services": [
+        {
+          "name": "web",
+          "framework": "nextjs",
+          "source": "apps/web"
+        },
+        {
+          "name": "api",
+          "framework": "express",
+          "source": "apps/api"
+        },
+        {
+          "name": "mcp-server",
+          "framework": "express",
+          "source": "apps/mcp-server"
+        }
+      ],
+      "bindings": [
+        {
+          "from": "mcp-server",
+          "to": "api"
+        },
+        {
+          "from": "web",
+          "to": "mcp-server"
+        }
+      ]
+    }
+  ]
+}
