@@ -70,8 +70,13 @@ async function run() {
     suite === "agent" ||
     suite === "full"
   ) {
+    if (suite !== "full") {
+      results.push(
+        ...await evaluateAgentDeterministic()
+      );
+    }
+
     results.push(
-      ...await evaluateAgentDeterministic(),
       ...await evaluateAgentLive(liveConfigured)
     );
   }
@@ -80,8 +85,13 @@ async function run() {
     suite === "mcp" ||
     suite === "full"
   ) {
+    if (suite !== "full") {
+      results.push(
+        ...await evaluateMcpDeterministic()
+      );
+    }
+
     results.push(
-      ...await evaluateMcpDeterministic(),
       ...await evaluateMcpLive(
         Boolean(process.env.MCP_SERVER_URL)
       )
@@ -92,8 +102,13 @@ async function run() {
     suite === "safety" ||
     suite === "full"
   ) {
+    if (suite !== "full") {
+      results.push(
+        ...await evaluateSafetyDeterministic()
+      );
+    }
+
     results.push(
-      ...await evaluateSafetyDeterministic(),
       ...await evaluateSafetyLive(apiConfigured)
     );
   }
@@ -102,8 +117,13 @@ async function run() {
     suite === "e2e" ||
     suite === "full"
   ) {
+    if (suite !== "full") {
+      results.push(
+        ...await evaluateE2eDeterministic()
+      );
+    }
+
     results.push(
-      ...await evaluateE2eDeterministic(),
       ...await evaluateE2eLive(liveConfigured)
     );
   }

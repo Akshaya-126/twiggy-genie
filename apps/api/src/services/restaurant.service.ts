@@ -8,6 +8,23 @@ export type Profile = {
   longitude: number | null;
 };
 
+export function normalizeCity(city: string): string {
+  const normalized = city.trim().toLowerCase();
+
+  if (
+    normalized === "bangalore" ||
+    normalized === "bengaluru"
+  ) {
+    return "Bengaluru";
+  }
+
+  if (normalized === "chennai") {
+    return "Chennai";
+  }
+
+  return city.trim();
+}
+
 export function isDishAllowed(dish: {
   vegType: string;
   jainFriendly: boolean;
@@ -87,7 +104,9 @@ export async function searchRestaurants(
 ) {
   const restaurants = await prisma.restaurant.findMany({
     where: {
-      city: filters.city || profile.city,
+      city: normalizeCity(
+        filters.city || profile.city
+      ),
       isOpen: true,
       ...(filters.cuisine
         ? {

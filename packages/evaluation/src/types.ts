@@ -27,6 +27,7 @@ export type LatencyMetrics = {
   p95Ms: number;
   successRate: number;
   failureCount: number;
+  errors?: string[];
 };
 
 export type PerformanceReport = {

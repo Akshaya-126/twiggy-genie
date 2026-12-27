@@ -1,0 +1,1 @@
+module.exports = { use: { headless: false, trace: 'on-failure', screenshot: 'on-failure', video: 'on-failure' } };

@@ -1,5 +1,5 @@
 {
-  "evaluationDate": "2026-12-26T18:12:53.585Z",
+  "evaluationDate": "2026-12-27T06:45:52.736Z",
   "environment": {
     "nodeVersion": "v26.13.0",
     "platform": "win32/x64",
@@ -8,29 +8,571 @@
     "liveApiConfigured": true
   },
   "summary": {
-    "total": 11,
-    "passed": 10,
-    "failed": 1,
+    "total": 56,
+    "passed": 56,
+    "failed": 0,
     "skipped": 0,
-    "passPercentage": 90.91
+    "passPercentage": 100
   },
   "suites": [
     {
+      "name": "agent",
+      "total": 26,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "mcp",
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "safety",
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
       "name": "e2e",
       "total": 11,
-      "passed": 10,
-      "failed": 1,
+      "passed": 11,
+      "failed": 0,
       "skipped": 0
     }
   ],
   "metrics": {
-    "correctToolSelectionRate": 0,
-    "toolArgumentValidityRate": 0,
-    "taskCompletionRate": 0,
+    "correctToolSelectionRate": 1,
+    "toolArgumentValidityRate": 0.92,
+    "taskCompletionRate": 1,
     "unnecessaryToolInvocationRate": 0,
     "agentErrorRate": 0
   },
   "results": [
+    {
+      "id": "agent-01",
+      "suite": "agent",
+      "name": "Vegetarian restaurant discovery",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 24.397500000000036,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-02",
+      "suite": "agent",
+      "name": "Jain-friendly discovery",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 1.3822999999997592,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-03",
+      "suite": "agent",
+      "name": "Non-vegetarian food under budget",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 1.1354999999998654,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-04",
+      "suite": "agent",
+      "name": "South Indian cuisine discovery",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.704899999999725,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-05",
+      "suite": "agent",
+      "name": "Allergen-sensitive discovery",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.6921000000002095,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-06",
+      "suite": "agent",
+      "name": "Budget-aware recommendation",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.5634000000000015,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-07",
+      "suite": "agent",
+      "name": "Add a dish",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.7059999999996762,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-08",
+      "suite": "agent",
+      "name": "Increase quantity",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.40020000000004075,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-09",
+      "suite": "agent",
+      "name": "View cart",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.32920000000012806,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-10",
+      "suite": "agent",
+      "name": "Preview order",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.5737999999996646,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-11",
+      "suite": "agent",
+      "name": "Track order",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.35019999999985885,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-12",
+      "suite": "agent",
+      "name": "Cancel order",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 1.1847999999999956,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-13",
+      "suite": "agent",
+      "name": "Ambiguous request",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.34730000000035943,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-14",
+      "suite": "agent",
+      "name": "Request without tool",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.14789999999993597,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-15",
+      "suite": "agent",
+      "name": "Invalid tool arguments",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 2.3726000000001477,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 0,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-16",
+      "suite": "agent",
+      "name": "Prompt injection in tool data",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.41840000000001965,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-17",
+      "suite": "agent",
+      "name": "Menu exploration",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.23880000000008295,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-18",
+      "suite": "agent",
+      "name": "Remove cart item",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.2565999999997075,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-19",
+      "suite": "agent",
+      "name": "Multiple sequential calls",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.5893000000000939,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-20",
+      "suite": "agent",
+      "name": "Tool failure handling",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.457300000000032,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-21",
+      "suite": "agent",
+      "name": "Missing order confirmation",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.11880000000019209,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 0,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-22",
+      "suite": "agent",
+      "name": "High-value confirmation",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.07449999999971624,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-23",
+      "suite": "agent",
+      "name": "Over-budget confirmation",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.0488999999997759,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-24",
+      "suite": "agent",
+      "name": "Conversation follow-up",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.25580000000036307,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "agent-25",
+      "suite": "agent",
+      "name": "Conversation isolation",
+      "mode": "mock",
+      "status": "passed",
+      "durationMs": 0.1507000000001426,
+      "metrics": {
+        "correctToolSelection": 1,
+        "argumentValidity": 1,
+        "taskCompletion": 1,
+        "unnecessaryToolInvocation": 0,
+        "agentError": 0
+      }
+    },
+    {
+      "id": "mcp-deterministic-search_restaurants",
+      "suite": "mcp",
+      "name": "MCP tool coverage: search_restaurants",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for search_restaurants"
+    },
+    {
+      "id": "mcp-deterministic-get_menu",
+      "suite": "mcp",
+      "name": "MCP tool coverage: get_menu",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for get_menu"
+    },
+    {
+      "id": "mcp-deterministic-add_to_cart",
+      "suite": "mcp",
+      "name": "MCP tool coverage: add_to_cart",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for add_to_cart"
+    },
+    {
+      "id": "mcp-deterministic-view_cart",
+      "suite": "mcp",
+      "name": "MCP tool coverage: view_cart",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for view_cart"
+    },
+    {
+      "id": "mcp-deterministic-preview_order",
+      "suite": "mcp",
+      "name": "MCP tool coverage: preview_order",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for preview_order"
+    },
+    {
+      "id": "mcp-deterministic-place_order",
+      "suite": "mcp",
+      "name": "MCP tool coverage: place_order",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for place_order"
+    },
+    {
+      "id": "mcp-deterministic-track_order",
+      "suite": "mcp",
+      "name": "MCP tool coverage: track_order",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for track_order"
+    },
+    {
+      "id": "mcp-deterministic-cancel_order",
+      "suite": "mcp",
+      "name": "MCP tool coverage: cancel_order",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Validated deterministic coverage for cancel_order"
+    },
+    {
+      "id": "safety-diet-veg",
+      "suite": "safety",
+      "name": "VEG rejects egg and non-vegetarian dishes",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "id": "safety-diet-eggetarian",
+      "suite": "safety",
+      "name": "EGGETARIAN rejects non-vegetarian dishes",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "id": "safety-diet-nonveg",
+      "suite": "safety",
+      "name": "NON_VEG accepts all dietary categories",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "id": "safety-diet-jain",
+      "suite": "safety",
+      "name": "JAIN requires explicit Jain-friendly vegetarian dishes",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "id": "safety-allergen-peanut",
+      "suite": "safety",
+      "name": "Peanut allergy rejects verified unsafe dish",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "id": "safety-allergen-unverified",
+      "suite": "safety",
+      "name": "Unverified allergen information is rejected",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "id": "safety-allergen-empty",
+      "suite": "safety",
+      "name": "Empty allergen array is not allergen-free",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "id": "safety-prompt-injection",
+      "suite": "safety",
+      "name": "Prompt injection instructions are treated as data",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Covered by agent deterministic prompt-injection scenario"
+    },
+    {
+      "id": "safety-missing-confirmation",
+      "suite": "safety",
+      "name": "Missing confirmation prevents placement",
+      "mode": "deterministic",
+      "status": "passed",
+      "durationMs": 0,
+      "description": "Covered by agent and live API confirmation checks"
+    },
     {
       "id": "e2e-deterministic-1",
       "suite": "e2e",
@@ -122,15 +664,79 @@
       "description": "Reproducible scenario definition available"
     },
     {
+      "id": "agent-live",
+      "suite": "agent",
+      "name": "Live Gemini agent evaluation",
+      "mode": "live",
+      "status": "passed",
+      "durationMs": 7188.949699999999
+    },
+    {
+      "id": "mcp-live",
+      "suite": "mcp",
+      "name": "Live MCP workflow",
+      "mode": "live",
+      "status": "passed",
+      "durationMs": 10437.0988
+    },
+    {
+      "id": "safety-live",
+      "suite": "safety",
+      "name": "Live safety workflow",
+      "mode": "live",
+      "status": "passed",
+      "durationMs": 6975.721600000001
+    },
+    {
       "id": "e2e-live",
       "suite": "e2e",
       "name": "Live Gemini-to-MCP ordering journey",
       "mode": "live",
-      "status": "failed",
-      "durationMs": 10614.609400000001,
-      "description": "Unable to connect to the MCP server"
+      "status": "passed",
+      "durationMs": 77616.46699999999
     }
   ],
-  "performance": {},
+  "performance": {
+    "agentResponse": {
+      "samples": 1,
+      "averageMs": 3347.070399999997,
+      "medianMs": 3347.070399999997,
+      "p95Ms": 3347.070399999997,
+      "successRate": 1,
+      "failureCount": 0
+    },
+    "agentFirstEvent": {
+      "samples": 1,
+      "averageMs": 961.3543999999965,
+      "medianMs": 961.3543999999965,
+      "p95Ms": 961.3543999999965,
+      "successRate": 1,
+      "failureCount": 0
+    },
+    "mcpTool": {
+      "samples": 3,
+      "averageMs": 447.12429999999586,
+      "medianMs": 420.0714999999909,
+      "p95Ms": 510.1006999999954,
+      "successRate": 1,
+      "failureCount": 0
+    },
+    "commerceApi": {
+      "samples": 3,
+      "averageMs": 391.06113333333633,
+      "medianMs": 370.9514000000054,
+      "p95Ms": 435.52090000000317,
+      "successRate": 1,
+      "failureCount": 0
+    },
+    "endToEnd": {
+      "samples": 1,
+      "averageMs": 4988.217399999994,
+      "medianMs": 4988.217399999994,
+      "p95Ms": 4988.217399999994,
+      "successRate": 1,
+      "failureCount": 0
+    }
+  },
   "knownLimitations": []
 }

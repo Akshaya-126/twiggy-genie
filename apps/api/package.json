@@ -7,7 +7,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "tsx --test test/**/*.test.ts",
-    "test:safety": "tsx scripts/test-safety-live.ts"
+    "test:safety": "tsx scripts/test-safety-live.ts",
+    "test:expiry": "tsx scripts/test-confirmation-expiry.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -39,9 +39,22 @@ const authLimiter = rateLimit({
   }
 });
 
+// Keep evaluation token rate limiting isolated from user login/signup
+// so automated safety tests asserting HTTP 429 do not lock out auth routes.
+const evalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many requests. Please try again later."
+  }
+});
+
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/profile", profileRoutes);
-app.use("/api/eval", authLimiter, evalRoutes);
+app.use("/api/eval", evalLimiter, evalRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/restaurants", restaurantRoutes);
 app.use("/api/orders", orderRoutes);

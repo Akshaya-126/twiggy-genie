@@ -17,13 +17,19 @@ function formatLatency(
 ): string {
   if (!metrics) return "Not measured";
 
-  return [
+  const summary = [
     `${metrics.samples} sample(s)`,
     `avg ${metrics.averageMs.toFixed(2)} ms`,
     `P50 ${metrics.medianMs.toFixed(2)} ms`,
     `P95 ${metrics.p95Ms.toFixed(2)} ms`,
     `success ${percentage(metrics.successRate)}`
   ].join(", ");
+
+  if (metrics.errors && metrics.errors.length > 0) {
+    return `${summary} (errors: ${metrics.errors.join("; ")})`;
+  }
+
+  return summary;
 }
 
 export function createReport(

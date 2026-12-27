@@ -10,12 +10,14 @@ export async function createEvaluationToken(
     budget?: number;
   } = {}
 ): Promise<string> {
+  const evalKey = process.env.EVAL_API_KEY?.trim();
   const response = await fetch(
     `${commerceApiUrl}/api/eval/token`,
     {
       method: "POST",
       headers: {
-        "content-type": "application/json"
+        "content-type": "application/json",
+        ...(evalKey ? { "x-eval-api-key": evalKey } : {})
       },
       body: JSON.stringify({
         diet: profile.diet ?? "veg",

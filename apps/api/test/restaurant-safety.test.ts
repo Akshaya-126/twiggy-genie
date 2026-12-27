@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   isDishAllowed,
+  normalizeCity,
   type Profile
 } from "../src/services/restaurant.service.js";
 
@@ -147,5 +148,24 @@ test("empty allergen arrays are not treated as allergen-free", () => {
       dairyProfile
     ),
     false
+  );
+});
+
+test("Bangalore and Bengaluru use the same dataset city", () => {
+  assert.equal(
+    normalizeCity("Bangalore"),
+    "Bengaluru"
+  );
+  assert.equal(
+    normalizeCity("Bengaluru"),
+    "Bengaluru"
+  );
+  assert.equal(
+    normalizeCity("Chennai"),
+    "Chennai"
+  );
+  assert.equal(
+    normalizeCity("chennai"),
+    "Chennai"
   );
 });

@@ -97,7 +97,26 @@ export async function connectMcpClient(
 
   try {
     await client.connect(transport);
-  } catch {
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : String(error);
+    const code =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error
+        ? Number((error as { code?: unknown }).code)
+        : undefined;
+
+    if (
+      code === 429 ||
+      /\b429\b|too many requests|rate limit/i.test(message)
+    ) {
+      throw new AgentError(
+        "MCP server rate limit exceeded (HTTP 429). Please retry shortly.",
+        "mcp"
+      );
+    }
+
     throw new AgentError(
       "Unable to connect to the MCP server",
       "mcp"

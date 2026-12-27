@@ -29,11 +29,24 @@ function percentile(
   return sorted[index] ?? 0;
 }
 
+function formatErrorMessage(error: unknown): string {
+  const raw =
+    error instanceof Error
+      ? `${error.name}: ${error.message}`
+      : String(error);
+
+  return raw
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [REDACTED]")
+    .replace(/AIza[0-9A-Za-z_-]+/g, "[REDACTED]")
+    .slice(0, 240);
+}
+
 function metrics(
   durations: number[],
-  failures: number
+  errors: string[]
 ): LatencyMetrics {
   const samples = durations.length;
+  const failures = errors.length;
   const total = durations.reduce(
     (sum, value) => sum + value,
     0
@@ -52,16 +65,18 @@ function metrics(
         ? 0
         : samples /
           (samples + failures),
-    failureCount: failures
+    failureCount: failures,
+    ...(failures > 0 ? { errors } : {})
   };
 }
 
 async function measure(
+  label: string,
   operation: () => Promise<void>,
   count: number
 ) {
   const durations: number[] = [];
-  let failures = 0;
+  const errors: string[] = [];
 
   for (let index = 0; index < count; index += 1) {
     const startedAt = performance.now();
@@ -71,12 +86,16 @@ async function measure(
       durations.push(
         performance.now() - startedAt
       );
-    } catch {
-      failures += 1;
+    } catch (error) {
+      const message = formatErrorMessage(error);
+      errors.push(`sample ${index + 1}: ${message}`);
+      console.error(
+        `[performance] ${label} sample ${index + 1}/${count} failed: ${message}`
+      );
     }
   }
 
-  return metrics(durations, failures);
+  return metrics(durations, errors);
 }
 
 async function measureAgent(
@@ -119,7 +138,7 @@ async function measureAgentSamples(
 ) {
   const responseDurations: number[] = [];
   const firstEventDurations: number[] = [];
-  let failures = 0;
+  const errors: string[] = [];
 
   for (let index = 0; index < count; index += 1) {
     try {
@@ -129,16 +148,20 @@ async function measureAgentSamples(
       firstEventDurations.push(
         result.firstEvent
       );
-    } catch {
-      failures += 1;
+    } catch (error) {
+      const message = formatErrorMessage(error);
+      errors.push(`sample ${index + 1}: ${message}`);
+      console.error(
+        `[performance] agent sample ${index + 1}/${count} failed: ${message}`
+      );
     }
   }
 
   return {
     response:
-      metrics(responseDurations, failures),
+      metrics(responseDurations, errors),
     firstEvent:
-      metrics(firstEventDurations, failures)
+      metrics(firstEventDurations, errors)
   };
 }
 
@@ -154,29 +177,41 @@ export async function evaluatePerformanceLive(
   const agentMeasurements =
     await measureAgentSamples(token, 1);
 
-  const mcpMeasurements =
-    await measure(
-      async () => {
-        const client =
-          await connectMcpClient({
-            url: process.env.MCP_SERVER_URL!,
-            token
-          });
+  let mcpMeasurements: LatencyMetrics;
 
-        try {
-          await client.callTool(
+  try {
+    const mcpClient = await connectMcpClient({
+      url: process.env.MCP_SERVER_URL!,
+      token
+    });
+
+    try {
+      mcpMeasurements = await measure(
+        "mcpTool",
+        async () => {
+          await mcpClient.callTool(
             "search_restaurants",
             { city: "Chennai" }
           );
-        } finally {
-          await client.close();
-        }
-      },
-      3
-    );
+        },
+        3
+      );
+    } finally {
+      await mcpClient.close();
+    }
+  } catch (error) {
+    const message = formatErrorMessage(error);
+    console.error(`[performance] mcpTool connect failed: ${message}`);
+    mcpMeasurements = metrics([], [
+      `sample 1: ${message}`,
+      `sample 2: ${message}`,
+      `sample 3: ${message}`
+    ]);
+  }
 
   const apiMeasurements =
     await measure(
+      "commerceApi",
       async () => {
         const result = await apiRequest(
           "/api/restaurants?city=Chennai",
@@ -185,7 +220,7 @@ export async function evaluatePerformanceLive(
 
         if (result.status !== 200) {
           throw new Error(
-            "Commerce API performance request failed"
+            `Commerce API performance request failed (${result.status})`
           );
         }
       },
@@ -194,6 +229,7 @@ export async function evaluatePerformanceLive(
 
   const e2eMeasurements =
     await measure(
+      "endToEnd",
       async () => {
         const freshToken =
           await createEvaluationToken();
