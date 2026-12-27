@@ -1,34 +1,42 @@
+
 {
-  "projects": [
-    {
-      "name": "twiggy-genie",
-      "services": [
-        {
-          "name": "web",
-          "framework": "nextjs",
-          "source": "apps/web"
-        },
-        {
-          "name": "api",
-          "framework": "express",
-          "source": "apps/api"
-        },
-        {
-          "name": "mcp-server",
-          "framework": "express",
-          "source": "apps/mcp-server"
-        }
-      ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs",
       "bindings": [
         {
-          "from": "mcp-server",
-          "to": "api"
-        },
-        {
-          "from": "web",
-          "to": "mcp-server"
+          "type": "service",
+          "service": "mcp-server",
+          "format": "url",
+          "env": "MCP_SERVER_URL"
         }
       ]
+    },
+    "api": {
+      "root": "apps/api",
+      "framework": "express"
+    },
+    "mcp-server": {
+      "root": "apps/mcp-server",
+      "framework": "express",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api",
+          "format": "url",
+          "env": "COMMERCE_API_URL"
+        }
+      ]
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
     }
   ]
 }
