@@ -1,81 +1,380 @@
-# Twiggy Genie
+# Twiggy Genie 🍔
 
-Twiggy Genie is an AI-first conversational food-ordering application. Users
-discover restaurants, explore menus, manage carts and complete checkout through
-natural-language conversations with a Gemini-powered concierge.
+### Your AI-powered conversational food-ordering assistant
 
-The frontend does not duplicate food-ordering business logic. It communicates
-with the existing Express Commerce API and Gemini agent, while the agent executes
-the existing MCP tools.
+Twiggy Genie is an AI-first conversational food-ordering application powered by **Google Gemini and the Model Context Protocol (MCP)**. It allows users to discover restaurants, explore menus, manage shopping carts, and complete checkout through natural-language conversations.
 
-## Architecture
+Instead of implementing food-ordering logic inside the frontend or relying on an AI model to perform transactions directly, Twiggy Genie uses a modular architecture in which a Gemini-powered agent interacts with dedicated MCP tools, backed by an authenticated Express Commerce API.
 
-```text
-User
-  -> Next.js Web Application
-  -> Gemini AI Agent
-  -> MCP Server (Streamable HTTP)
-  -> Express Commerce API
-  -> Prisma
-  -> Neon PostgreSQL
+Dietary preferences, allergen restrictions, budget limits, and order-confirmation requirements are enforced by the backend rather than trusted to the AI model.
+
+---
+
+## 1. Architecture
+
+Twiggy Genie follows a layered, service-oriented architecture with a Next.js frontend, Gemini agent, MCP server, Commerce API, and PostgreSQL database.
+
+### High-level system architecture
+
+```mermaid
+flowchart TB
+    U(["User"])
+
+    subgraph FRONTEND["Presentation Layer"]
+        WEB["Next.js 16 Web Application"]
+        STREAM["API Route: /api/agent/stream"]
+        UI["Chat Interface · Dashboard · Cart · Orders"]
+    end
+
+    subgraph AI["AI Orchestration Layer"]
+        AGENT["Gemini AI Agent"]
+        GEMINI["Google Gemini 2.5 Flash"]
+        HISTORY["Conversation Context"]
+    end
+
+    subgraph MCP["MCP Integration Layer"]
+        MCPCLIENT["MCP Client"]
+        SERVER["MCP Server"]
+        TOOLS["Eight MCP Tools"]
+    end
+
+    subgraph BACKEND["Business Logic Layer"]
+        API["Express Commerce API"]
+        AUTH["Authentication & Authorization"]
+        SAFETY["Dietary · Allergen · Budget Validation"]
+        ORDER["Order Preview & Confirmation"]
+    end
+
+    subgraph DATA["Persistence Layer"]
+        PRISMA["Prisma ORM"]
+        DB[("Neon PostgreSQL")]
+    end
+
+    U --> WEB
+    WEB --> UI
+    WEB --> STREAM
+    STREAM --> AGENT
+    AGENT <--> GEMINI
+    AGENT <--> HISTORY
+    AGENT --> MCPCLIENT
+    MCPCLIENT <-->|Streamable HTTP| SERVER
+    SERVER --> TOOLS
+    TOOLS --> API
+    API --> AUTH
+    API --> SAFETY
+    API --> ORDER
+    AUTH --> PRISMA
+    SAFETY --> PRISMA
+    ORDER --> PRISMA
+    PRISMA <--> DB
+
+    SERVER -. "Tool results" .-> MCPCLIENT
+    MCPCLIENT -. "Results" .-> AGENT
+    AGENT -. "Streamed response" .-> STREAM
+    STREAM -. "SSE events" .-> WEB
 ```
 
-Request flow:
+### Request lifecycle
 
-1. The frontend sends an authenticated chat request to `/api/agent/stream`.
-2. The Next.js route streams events from the Gemini agent package.
-3. Gemini chooses one of the eight MCP tools.
-4. The agent connects to `/mcp` using the user's bearer token.
-5. MCP forwards the operation to the Commerce API.
-6. The Commerce API applies authentication, dietary, allergen, budget and
-   order-confirmation rules.
-7. Prisma persists user, cart and order state in PostgreSQL.
+1. The user submits a natural-language request through the Next.js chat interface.
+2. The frontend sends an authenticated request to `/api/agent/stream`.
+3. The Next.js API route invokes the Gemini agent package and streams response events.
+4. Gemini interprets the request and selects the appropriate MCP tool.
+5. The agent connects to the MCP server through Streamable HTTP using the user's bearer token.
+6. The MCP server validates tool inputs and forwards the operation to the Commerce API.
+7. The Commerce API performs authentication, authorization, dietary checks, allergen validation, budget validation, and order-confirmation checks.
+8. Prisma communicates with Neon PostgreSQL to retrieve or persist application data.
+9. Results travel back through MCP and the Gemini agent.
+10. The frontend displays streamed responses and tool execution statuses. Success is displayed only after the corresponding operation has returned a successful result.
 
-The frontend receives streamed text and tool-status events. It only displays
-success after the corresponding MCP result confirms success.
+---
 
-## Technology stack
+## 2. Technology Stack
 
-- Monorepo: pnpm workspace
-- Frontend: Next.js 16, React 19, TypeScript
-- AI: official `@google/genai` TypeScript SDK
-- MCP: official `@modelcontextprotocol/sdk`
-- API: Express, Zod, TypeScript
-- Database: Neon PostgreSQL, Prisma
-- Authentication: bearer tokens hashed in the database
-- Evaluation: custom TypeScript framework with JSON and Markdown reports
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript |
+| AI orchestration | Google Gemini, `@google/genai` |
+| Agent communication | Model Context Protocol |
+| MCP transport | Streamable HTTP |
+| Backend | Node.js, Express, TypeScript |
+| Validation | Zod |
+| Database | Neon PostgreSQL |
+| ORM | Prisma |
+| Authentication | Bearer tokens, SHA-256 token hashing |
+| Monorepo | pnpm workspaces |
+| Evaluation | Custom TypeScript evaluation framework |
+| Reports | JSON and Markdown |
 
-## Project structure
+---
+
+## 3. Project Structure
 
 ```text
-apps/api              Express Commerce API
-apps/mcp-server       Streamable HTTP MCP server
-apps/web              Next.js AI-first frontend
-packages/agent        Gemini orchestration and MCP client
-packages/database     Prisma schema, migrations and seed
-packages/evaluation   Deterministic/live evaluation framework
-dataset               Imported restaurant and dish data
+twiggy-genie/
+│
+├── apps/
+│   ├── api/
+│   │   ├── src/
+│   │   │   ├── routes/
+│   │   │   ├── middleware/
+│   │   │   └── server.ts
+│   │   ├── scripts/
+│   │   └── package.json
+│   │
+│   ├── mcp-server/
+│   │   ├── src/
+│   │   │   ├── tools/
+│   │   │   ├── commerce-api.ts
+│   │   │   └── server.ts
+│   │   ├── scripts/
+│   │   └── package.json
+│   │
+│   └── web/
+│       ├── app/
+│       │   ├── api/
+│       │   │   └── agent/
+│       │   │       └── stream/
+│       │   ├── dashboard/
+│       │   ├── discover/
+│       │   ├── conversations/
+│       │   ├── orders/
+│       │   └── settings/
+│       └── package.json
+│
+├── packages/
+│   ├── agent/
+│   │   └── src/
+│   │       ├── agent/
+│   │       ├── gemini/
+│   │       └── mcp/
+│   │
+│   ├── database/
+│   │   └── prisma/
+│   │       ├── schema.prisma
+│   │       ├── migrations/
+│   │       └── seed/
+│   │
+│   └── evaluation/
+│       ├── src/
+│       └── reports/
+│
+├── dataset/
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+└── vercel.json
 ```
 
-## Prerequisites
+### Component responsibilities
 
-- Node.js 22 or newer
-- pnpm 10
-- Neon PostgreSQL credentials
-- A valid Gemini API key for live agent tests
+**Web Application — `apps/web`**
 
-The repository already contains local environment files for the current
-development setup. Do not commit real keys or tokens.
+- Responsive Next.js application.
+- Registration, login, and user dashboard.
+- Natural-language conversational interface.
+- Restaurant and menu discovery.
+- Cart and checkout interface.
+- Order history and tracking.
+- Streaming agent responses and visible tool execution states.
 
-## Installation
+**Commerce API — `apps/api`**
 
-```powershell
+- Central business logic and data access layer.
+- User authentication and authorization.
+- Profile and preference management.
+- Restaurant and menu endpoints.
+- Cart management.
+- Order preview, placement, tracking, and cancellation.
+- Dietary, allergen, budget, and confirmation validation.
+
+**MCP Server — `apps/mcp-server`**
+
+- Exposes Commerce API capabilities as MCP tools.
+- Uses Streamable HTTP transport.
+- Validates tool arguments.
+- Forwards user bearer tokens to the Commerce API.
+- Returns structured tool results to the agent.
+
+**AI Agent — `packages/agent`**
+
+- Integrates the Google Gemini SDK.
+- Maintains conversational orchestration.
+- Selects appropriate MCP tools.
+- Handles tool execution and results.
+- Supports streamed responses.
+- Enforces explicit confirmation interactions for sensitive operations.
+
+**Database — `packages/database`**
+
+- Prisma schema and migrations.
+- Database client and seed utilities.
+- PostgreSQL persistence through Neon.
+
+**Evaluation Framework — `packages/evaluation`**
+
+- Deterministic and live test suites.
+- Agent and MCP evaluations.
+- Safety and end-to-end tests.
+- Performance measurements.
+- JSON and Markdown evaluation reports.
+
+---
+
+## 4. MCP Tools
+
+Twiggy Genie exposes eight tools through its MCP server.
+
+| Tool | Responsibility |
+|---|---|
+| `search_restaurants` | Discover restaurants using supported search criteria. |
+| `get_menu` | Retrieve restaurant menu information. |
+| `add_to_cart` | Add dishes to the authenticated user's cart. |
+| `view_cart` | Retrieve the current user's cart. |
+| `preview_order` | Generate an order preview and confirmation ID. |
+| `place_order` | Place an order after validating confirmation. |
+| `track_order` | Retrieve order status and tracking information. |
+| `cancel_order` | Cancel an eligible order with explicit confirmation. |
+
+The agent discovers available tools through MCP rather than duplicating their implementations.
+
+### Example interaction
+
+```text
+User:
+Find vegetarian restaurants in Chennai
+under ₹500.
+
+Gemini Agent:
+Understands the request.
+
+MCP:
+search_restaurants(city="Chennai")
+
+Commerce API:
+Applies authentication and preference validation.
+
+Gemini Agent:
+Presents suitable restaurant options.
+
+User:
+Add the first dish to my cart.
+
+MCP:
+add_to_cart(dishId, quantity)
+
+Commerce API:
+Validates and updates the cart.
+
+Gemini Agent:
+Confirms the successful operation.
+```
+
+---
+
+## 5. Main Features
+
+### Conversational food discovery
+- Natural-language restaurant search.
+- Menu exploration.
+- Context-aware agent responses.
+- Streaming responses and tool execution indicators.
+
+### User preferences
+- Vegetarian, eggetarian, non-vegetarian, and Jain preferences.
+- Allergen preferences.
+- Preferred city.
+- Budget.
+- Delivery address.
+
+### Cart management
+- Add dishes.
+- Update quantities.
+- Remove items.
+- View persisted cart contents.
+
+### Secure checkout
+- Backend-generated order previews.
+- Confirmation IDs tied to the user and cart contents.
+- Explicit order confirmation.
+- Additional confirmation for over-budget and high-value orders.
+- Order tracking and eligible cancellation.
+
+### User isolation
+- User-specific carts.
+- User-specific orders.
+- Authenticated operations.
+- Conversation and profile isolation.
+
+---
+
+## 6. Security and Safety
+
+Security-critical operations are enforced by the backend.
+
+| Area | Implementation |
+|---|---|
+| Authentication | Bearer token authentication |
+| Token storage | SHA-256 token hashing in PostgreSQL |
+| User isolation | User-scoped cart, order, profile, and conversation operations |
+| Input validation | Zod schemas |
+| Dietary safety | Server-side dietary restriction validation |
+| Allergen safety | Fail-closed handling of unverified allergen information |
+| Order confirmation | Backend-generated confirmation IDs |
+| Confirmation expiry | 10-minute expiration |
+| Cart integrity | SHA-256 cart-content hashes |
+| Confirmation reuse | Atomic, single-use confirmation consumption |
+| MCP rate limiting | 120 requests per 15 minutes |
+| API rate limiting | Separate authentication and evaluation limiters |
+
+### Order confirmation safeguards
+
+Order placement is not performed merely because the AI model suggests it.
+
+The backend requires a valid preview confirmation. Confirmation IDs are:
+
+- Bound to the authenticated user.
+- Bound to the cart contents.
+- Invalidated when the cart changes.
+- Expired after 10 minutes.
+- Consumed atomically and only once.
+
+Additional confirmation is required for applicable over-budget and high-value orders above ₹2,000.
+
+### Allergen safety
+
+The current imported dataset has unverified allergen information. Therefore, users with declared allergens do not receive recommendations that rely on unverified allergen data.
+
+The system does not treat missing allergen information as proof that a dish is safe.
+
+---
+
+## 7. Prerequisites
+
+- Node.js 22 or newer.
+- pnpm 10.
+- Neon PostgreSQL database.
+- Google Gemini API key for live AI functionality.
+
+## 8. Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Akshaya-126/twiggy-genie.git
+cd twiggy-genie
+```
+
+Install dependencies:
+
+```bash
 pnpm install
 ```
 
-## Environment configuration
+## 9. Environment Configuration
 
-The agent reads `packages/agent/.env`:
+Configure the environment variables for the respective services.
+
+### Agent — `packages/agent/.env`
 
 ```env
 GEMINI_API_KEY=
@@ -83,91 +382,144 @@ GEMINI_MODEL=gemini-2.5-flash
 MCP_SERVER_URL=http://localhost:4001/mcp
 ```
 
-The frontend uses public URLs only:
+### Frontend — `apps/web/.env.local`
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:4000
 NEXT_PUBLIC_AGENT_URL=/api/agent/stream
 ```
 
+### MCP Server
+
 ```env
 COMMERCE_API_URL=http://localhost:4000
-EVAL_API_KEY= # Optional in dev; required (or endpoint returns 403) in production
 ```
 
-Database configuration remains in `packages/database/.env`.
+### Evaluation API access
 
-## Database setup
+```env
+EVAL_API_KEY=
+```
 
-```powershell
+The evaluation API key is optional in development. In production, `/api/eval/token` is blocked unless `EVAL_API_KEY` is configured and the matching key is supplied.
+
+### Database
+
+Configure the database connection variables in the database package's environment configuration:
+
+```env
+DATABASE_URL=
+DIRECT_URL=
+```
+
+Use the pooled connection for application access and the direct connection where Prisma migrations require it.
+
+**Important:** Never commit `.env` files, API keys, database passwords, access tokens, or other secrets to GitHub.
+
+For deployment, configure secrets through the hosting provider's environment-variable settings and configure internal service bindings separately.
+
+---
+
+## 10. Database Setup
+
+Generate the Prisma client:
+
+```bash
 pnpm --filter database exec prisma generate
+```
+
+Apply migrations:
+
+```bash
 pnpm --filter database exec prisma migrate deploy
+```
+
+Validate the schema:
+
+```bash
 pnpm --filter database exec prisma validate
 ```
 
-The dataset is already imported in the current database. Do not modify records
-to make safety tests pass.
+Check migration status:
 
-## Start services
+```bash
+pnpm --filter database exec prisma migrate status
+```
 
-Build first if running production servers:
+The current development database already contains the imported restaurant and dish dataset. Avoid changing imported records merely to make safety tests pass.
 
-```powershell
+---
+
+## 11. Running the Application
+
+Build the monorepo:
+
+```bash
 pnpm build
 ```
 
-Start in this order:
+Start the services in the following order.
 
-```powershell
-pnpm --filter api start      # or: pnpm --filter api dev
-pnpm --filter mcp-server start # or: pnpm --filter mcp-server dev
-pnpm --filter web start      # or: pnpm --filter web dev
+**Terminal 1 — Commerce API**
+
+```bash
+pnpm --filter api start
 ```
 
-The services use:
+**Terminal 2 — MCP Server**
 
-- Commerce API: `http://localhost:4000`
-- MCP server: `http://localhost:4001/mcp`
-- Frontend: `http://localhost:3000`
+```bash
+pnpm --filter mcp-server start
+```
 
-Use `pnpm --filter web start` and `pnpm --filter api start` after `pnpm build`.
+**Terminal 3 — Next.js Web Application**
 
-## Main capabilities
+```bash
+pnpm --filter web start
+```
 
-- Registration, login and logout
-- Saved diet, allergen, city, budget and address preferences
-- Natural-language restaurant discovery
-- Menu exploration
-- Cart add/update/remove operations
-- Backend order preview
-- Explicit normal, over-budget and high-value confirmation
-- Order placement, tracking and eligible cancellation
-- Streaming Gemini responses
-- Visible MCP tool execution states
-- Backend-verified dietary and allergen safety
-- Conversation and user isolation
+### Local service endpoints
 
-## Verification commands
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Commerce API | http://localhost:4000 |
+| MCP endpoint | http://localhost:4001/mcp |
+| Agent streaming | http://localhost:3000/api/agent/stream |
 
-```powershell
+For development, use the corresponding `dev` scripts instead of production `start` scripts.
+
+---
+
+## 12. Testing and Evaluation
+
+Twiggy Genie includes unit tests, integration tests, live API checks, agent evaluations, MCP evaluations, and performance benchmarks.
+
+### Main verification commands
+
+```bash
 pnpm build
+
 pnpm --filter api test
 pnpm --filter api test:expiry
 pnpm --filter agent test
 pnpm --filter web test
 pnpm --filter evaluation test
+
 pnpm --filter web lint
+
 pnpm --filter database exec prisma validate
 pnpm --filter database exec prisma migrate status
+
 pnpm --filter evaluation eval:full
 pnpm --filter api test:safety
 ```
 
-Run `pnpm --filter api test:safety` after `eval:full` so it intentionally exercises the isolated `30 requests / 15 min` `/api/eval` rate limiter without consuming evaluation token quota.
+Run the API safety script after the full evaluation because it intentionally exercises the isolated evaluation rate limiter.
 
-Individual evaluation suites:
+### Individual evaluation suites
 
-```powershell
+```bash
 pnpm --filter evaluation eval:unit
 pnpm --filter evaluation eval:agent
 pnpm --filter evaluation eval:mcp
@@ -176,81 +528,187 @@ pnpm --filter evaluation eval:e2e
 pnpm --filter evaluation eval:performance
 ```
 
-The evaluation framework writes:
+### MCP Inspector testing
 
-- `packages/evaluation/reports/evaluation-report.json`
-- `packages/evaluation/reports/evaluation-report.md`
+The MCP server also includes an Inspector-based integration test:
 
-## M7 verification results
+```bash
+pnpm --filter mcp-server exec tsx scripts/test-inspector.ts
+```
 
-The latest M7 regression run (`2026-12-27T06:45:52.736Z`) completed:
+This test checks tool discovery, restaurant search, menu retrieval, cart operations, user isolation, order lifecycle, invalid inputs, and authentication rejection.
 
-- Full evaluation: **56/56 passed** (52 unique deterministic scenarios + 4 live suites; duplicate execution removed from `cli.ts`)
-- Failed: **0**
-- Skipped: **0**
-- Pass percentage: **100%**
-- Agent metrics: Correct tool selection **100.00%**, Tool argument validity **92.00%** (reflects 2 intentional negative mock scenarios: invalid tool arguments and missing order confirmation), Task completion **100.00%**, Unnecessary tool invocation **0.00%**, Agent error rate **0.00%**
-- Monorepo build (`pnpm build`, including `packages/database`): passed
-- Production API startup (`pnpm --filter api start` → `node dist/server.js`): passed (`/health` reports `database: "connected"`)
-- Unit tests: `api` **10/10** (includes `normalizeCity()` and `/api/eval/token` security), `agent` **16/17** (includes HTTP 429 error reporting; 1 env-gated skip), `web` **2/2**, `evaluation` **5/5**
-- Order confirmation expiry runtime test (`pnpm --filter api test:expiry`): passed (6/6 assertions against real PostgreSQL)
-- Live API safety script (`pnpm --filter api test:safety`): passed (isolated `evalLimiter` returns `429` without blocking `/api/auth/signup` or `/api/auth/login`)
-- Frontend ESLint (`pnpm --filter web lint`): passed
-- Prisma schema validation & migration status: passed (4 migrations, up to date)
+It requires the Commerce API and MCP server to be running, with evaluation-token access configured.
 
-Latest measured performance (from `packages/evaluation/reports/evaluation-report.md`):
+### Evaluation reports
 
-- Agent response: **3347.07 ms** (1 sample, P50/P95 3347.07 ms, 100.00% success)
-- First streamed event: **961.35 ms** (1 sample, P50/P95 961.35 ms, 100.00% success)
-- MCP tool: **447.12 ms** average (3 samples, P50 420.07 ms, P95 510.10 ms, 100.00% success)
-- Commerce API: **391.06 ms** average (3 samples, P50 370.95 ms, P95 435.52 ms, 100.00% success)
-- End-to-end: **4988.22 ms** (1 sample, P50/P95 4988.22 ms, 100.00% success)
+The evaluation framework generates:
 
-### MCP rate-limit investigation & efficiency
+```text
+packages/evaluation/reports/
+├── evaluation-report.json
+└── evaluation-report.md
+```
 
-- The MCP server enforces an in-memory `120 requests / 15 min` IP rate limit on `/mcp`.
-- Live header measurement (`RateLimit-Remaining`) confirmed that a single stateless `connectMcpClient` + `callTool` + `close` consumes **4 HTTP requests**, and a full agent turn (`connect` + `discoverTools` + 1 `callTool` + `close`) consumes **5 HTTP requests**.
-- Reusing a single user-scoped `McpClient` across the 3 benchmark samples in `packages/evaluation/src/performance.ts` reduced `eval:full` MCP consumption from **82 HTTP requests** down to **76 HTTP requests** (42/120 remaining instead of 24/120).
-- `packages/agent/src/mcp/client.ts` now surfaces HTTP `429` rate-limit errors explicitly without leaking tokens or headers.
-- `packages/evaluation/src/performance.ts` now captures sanitized benchmark failure reasons (tokens/keys redacted) instead of swallowing errors.
-- In `apps/api/src/server.ts`, `/api/eval` now uses its own `30 requests / 15 min` `evalLimiter` separate from `/api/auth`'s `authLimiter` so safety tests verifying `429` do not lock out real user authentication.
+These reports contain test results, metrics, and performance measurements.
 
-### Security measures
+---
 
-- Bearer tokens are SHA-256 hashed in PostgreSQL; all cart, order, profile, and conversation operations are scoped per authenticated user.
-- `/api/eval/token` is guarded by `requireEvalAccess`: blocked (`403`) in `NODE_ENV=production` unless `EVAL_API_KEY` is configured and matched via constant-time comparison (`x-eval-api-key`).
-- Dietary restrictions and fail-closed allergen verification are enforced server-side.
-- Order previews use SHA-256 cart hashes; confirmations are atomic, single-use, expire after 10 minutes, invalidate on cart modification, and enforce explicit over-budget and `> ₹2,000` high-value confirmations.
-- Both `/mcp` (`120/15m`) and `/api/auth` + `/api/eval` (`30/15m` each) enforce rate limiting.
+## 13. M7 Verification Results
 
-## Browser & HTTP route verification
+The latest recorded M7 regression run completed on **December 27, 2026**.
 
-- All 9 Next.js routes (`/`, `/login`, `/register`, `/dashboard`, `/discover`, `/conversations`, `/orders`, `/profile`, `/settings`) returned `HTTP 200` on the running production web build.
-- Live `POST /api/agent/stream` SSE verification against the compiled production API (`node dist/server.js`) returned `401` without auth, `400` on invalid input, and `HTTP 200` (`text/event-stream`) streaming `status:search_restaurants:requested`, `status:search_restaurants:executing`, `status:search_restaurants:succeeded`, text chunks, and `done` with no errors.
-- Automated desktop (`1440×900`) and mobile (`390×844`) visual browser testing could **not** be executed because Chrome remote debugging (`DevToolsActivePort`) was unavailable. Visual layout, overflow, and modal positioning are classified as **NOT VERIFIED**.
+<details>
+<summary>Full evaluation summary</summary>
 
-## Final demo walkthrough
+| Metric | Result |
+|---|---:|
+| Total scenarios | 56 |
+| Passed | 56 |
+| Failed | 0 |
+| Skipped | 0 |
+| Pass percentage | 100% |
 
-1. Run `pnpm build` (optional for dev mode).
-2. Start services in order: `pnpm --filter api start`, `pnpm --filter mcp-server start`, `pnpm --filter web start`.
-3. Open `http://localhost:3000`.
-4. Register or log in with a test account (for example, vegetarian, Chennai, budget ₹500).
-5. Visit `/profile` or `/settings` to confirm saved diet, allergen, city, budget and address preferences.
-6. Open `/dashboard` and send a natural-language request (e.g., `"Find vegetarian restaurants in Bangalore"`).
-7. Watch real-time streamed text and MCP tool execution indicators (`requested` → `executing` → `succeeded`).
-8. Open `/discover` or continue in chat to explore restaurants and menus.
-9. Add a compatible dish to the cart and verify persistence across navigation.
-10. Modify item quantity in the cart and generate a backend order preview with a test delivery address.
-11. Explicitly confirm the preview (and extra confirmation if over-budget or above ₹2,000) using test data only.
-12. Open `/orders` to demonstrate order history, status tracking and timeline events.
-13. Cancel the eligible test order and confirm its status updates to `CANCELLED`.
+The 56 scenarios comprise 52 unique deterministic scenarios and four live suites.
 
-## Known limitations
+</details>
 
-- Live Gemini tests require a valid `GEMINI_API_KEY`.
-- Live MCP/API tests require the Commerce API and MCP server to be running.
-- The imported dataset uses `Bengaluru`; the API accepts `Bangalore` as an alias.
-- The current dataset marks all dishes as allergen-unverified, so users with declared allergens receive no unsafe recommendations.
-- Automated Chrome DevTools browser emulation was unavailable in this session (`DevToolsActivePort` not found).
-- Stateless MCP requests remain subject to the `120 requests / 15 min` IP limit (`eval:full` uses 76 requests), so avoid running multiple live MCP suites back-to-back within the same 15-minute window.
-- `apps/api/scripts/test-safety-live.ts` intentionally exhausts the isolated `/api/eval` limiter; run it after `eval:full`.
+### Agent evaluation
+
+| Metric | Result |
+|---|---:|
+| Correct tool selection | 100.00% |
+| Tool argument validity | 92.00% |
+| Task completion | 100.00% |
+| Unnecessary tool invocation | 0.00% |
+| Agent error rate | 0.00% |
+
+The 92% tool argument validity reflects two intentional negative mock scenarios involving invalid tool arguments and missing order confirmation.
+
+### Unit and integration test results
+
+| Component | Result |
+|---|---:|
+| API | 10/10 |
+| Agent | 16/17 (1 environment-gated skip) |
+| Web | 2/2 |
+| Evaluation | 5/5 |
+| Order confirmation expiry | 6/6 assertions |
+
+Additional verification:
+
+- Monorepo production build passed.
+- API production startup passed.
+- API health check reported a connected database.
+- API safety script passed.
+- Frontend ESLint passed.
+- Prisma schema validation passed.
+- Four database migrations were up to date.
+
+### Performance measurements
+
+The following values were recorded in the latest evaluation report.
+
+| Operation | Average / Measured time |
+|---|---:|
+| Agent response | 3,347.07 ms |
+| First streamed event | 961.35 ms |
+| MCP tool execution | 447.12 ms average |
+| Commerce API | 391.06 ms average |
+| End-to-end response | 4,988.22 ms |
+
+The agent and end-to-end measurements used one sample each. The MCP and Commerce API measurements used three samples each. These are recorded benchmark observations, not statistically established production latency guarantees.
+
+---
+
+## 14. MCP Rate-Limit Optimization
+
+The MCP server enforces an in-memory limit of 120 requests per 15 minutes per IP.
+
+Testing established that:
+
+- A stateless MCP client connection, tool call, and close consume four HTTP requests.
+- A complete agent turn involving connection, tool discovery, one tool call, and close consumes five HTTP requests.
+- Reusing a user-scoped MCP client across benchmark samples reduced evaluation request consumption from 82 to 76 HTTP requests.
+- The benchmark's remaining rate-limit allowance increased from 24 to 42 requests.
+
+The MCP client also reports HTTP 429 rate-limit failures without exposing authentication tokens or headers.
+
+The evaluation API has its own 30-request-per-15-minute limiter, separate from the authentication limiter. This prevents safety tests from unintentionally blocking normal login and signup operations.
+
+---
+
+## 15. Browser and HTTP Route Verification
+
+The latest recorded production-build verification established:
+
+- All nine Next.js routes returned HTTP 200.
+- The agent streaming route returned HTTP 401 without authentication.
+- Invalid streaming requests returned HTTP 400.
+- Authenticated streaming returned HTTP 200 with `text/event-stream`.
+- Tool execution events included `requested`, `executing`, and `succeeded`.
+- The stream returned text chunks and a final `done` event without errors.
+
+**Visual testing status:** Automated desktop and mobile browser emulation could not be completed because Chrome remote debugging was unavailable (`DevToolsActivePort` issue). Layout, overflow, and modal positioning remain not visually verified.
+
+---
+
+## 16. Demo Walkthrough
+
+1. Start the Commerce API, MCP server, and frontend.
+2. Open `http://localhost:3000`.
+3. Register or log in with a test account.
+4. Set preferences such as vegetarian diet, Chennai, budget ₹500, and a test delivery address.
+5. Open the dashboard.
+6. Ask the agent to discover vegetarian restaurants.
+7. Observe the streamed response and MCP tool execution states.
+8. Explore restaurant menus.
+9. Add a compatible dish to the cart.
+10. Review the cart and modify quantities.
+11. Generate an order preview using a test delivery address.
+12. Confirm the order, including any additional confirmation required.
+13. Open the orders page and inspect order history and tracking.
+14. Cancel an eligible test order and verify the updated status.
+
+Use test accounts and test data only during demonstrations.
+
+---
+
+## 17. Known Limitations
+
+- Live Gemini tests require a valid API key.
+- Live API and MCP tests require running backend services.
+- The imported dataset uses `Bengaluru`; the API supports `Bangalore` as an alias.
+- All currently imported dishes have unverified allergen information. Users with declared allergens therefore receive no recommendations based on unverified safety data.
+- MCP rate limits apply across requests from the same IP.
+- Repeated live MCP evaluations should be spaced appropriately.
+- Automated Chrome visual testing has not been verified.
+- Performance results are based on small benchmark samples and should not be interpreted as production-scale load testing.
+
+---
+
+## 18. Future Improvements
+
+- Verified allergen and ingredient metadata.
+- More comprehensive restaurant and menu coverage.
+- Improved MCP connection reuse and request efficiency.
+- Expanded agent evaluation datasets.
+- Automated desktop and mobile browser regression testing.
+- Production monitoring, structured logging, and distributed rate limiting.
+- More robust deployment health checks and service observability.
+
+---
+
+## 19. Project Links
+
+- **GitHub Repository:** https://github.com/Akshaya-126/twiggy-genie
+
+---
+
+## Built with Gemini + MCP
+
+Twiggy Genie demonstrates how conversational AI can interact with real application services through structured tool execution.
+
+By combining Gemini's natural-language understanding, MCP's standardized tool integration, and backend-enforced business rules, the project turns conversational food discovery into a structured and safety-conscious ordering workflow.
+
+**Twiggy Genie — Food ordering, powered by conversation.**
